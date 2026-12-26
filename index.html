@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SuperCalc VIP</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+      <div class="brand"><span id="pageTitle">SuperCalc</span> <span class="vip-badge">VIP</span></div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="openHistory()">🕒</button>
+      <button class="icon-btn" onclick="cycleTheme()">🎨</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: CALCULATOR -->
+  <div id="view-calc" class="view active">
+    <div class="display-wrap">
+      <div id="expr" class="expr-display">0</div>
+      <div id="live" class="live-result"></div>
+    </div>
+    <div class="action-bar">
+      <button id="voiceBtn" class="pill-btn" onclick="startVoice()">🎤 बोलकर हिसाब करें</button>
+      <button class="pill-btn" onclick="copyResult()">📋 उत्तर कॉपी</button>
+    </div>
+    <div class="keypad">
+      <button class="key danger" onclick="clearAll()">AC</button>
+      <button class="key op" onclick="delOne()">⌫</button>
+      <button class="key op" onclick="addVal('%')">%</button>
+      <button class="key op" onclick="addVal('÷')">÷</button>
+
+      <button class="key" onclick="addVal('7')">7</button>
+      <button class="key" onclick="addVal('8')">8</button>
+      <button class="key" onclick="addVal('9')">9</button>
+      <button class="key op" onclick="addVal('×')">×</button>
+
+      <button class="key" onclick="addVal('4')">4</button>
+      <button class="key" onclick="addVal('5')">5</button>
+      <button class="key" onclick="addVal('6')">6</button>
+      <button class="key op" onclick="addVal('-')">−</button>
+
+      <button class="key" onclick="addVal('1')">1</button>
+      <button class="key" onclick="addVal('2')">2</button>
+      <button class="key" onclick="addVal('3')">3</button>
+      <button class="key op" onclick="addVal('+')">+</button>
+
+      <button class="key" onclick="addVal('00')">00</button>
+      <button class="key" onclick="addVal('0')">0</button>
+      <button class="key" onclick="addVal('.')">.</button>
+      <button class="key equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: BYAAJ -->
+  <div id="view-byaaj" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">💰 देसी ब्याज कैलकुलेटर (महीने के हिसाब से)</div>
+        <div class="field"><label>मूलधन (रुपये ₹)</label><input id="b_amt" class="input" type="number" placeholder="50000" /></div>
+        <div class="field"><label>ब्याज दर (% प्रति महीना)</label><input id="b_rate" class="input" type="number" placeholder="2" /></div>
+        <div class="row">
+          <div class="field"><label>साल</label><input id="b_yr" class="input" type="number" value="0" /></div>
+          <div class="field"><label>महीने</label><input id="b_mo" class="input" type="number" value="6" /></div>
+          <div class="field"><label>दिन</label><input id="b_dy" class="input" type="number" value="0" /></div>
+        </div>
+        <button class="primary-btn" onclick="calcByaaj()">ब्याज निकालें</button>
+        <div id="b_res" class="res-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: CASH NOTES -->
+  <div id="view-notes" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">💵 कैश नोट काउंटर</div>
+        <div id="noteRows"></div>
+        <div class="res-box">कुल नोट: <b id="n_count">0</b><br />कुल रकम: <span class="res-big" id="n_total">₹0</span></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="pill-btn" onclick="resetNotes()">🔄 रीसेट</button>
+          <button class="pill-btn" onclick="copyNotes()">📋 WhatsApp कॉपी</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: LAND -->
+  <div id="view-land" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">🌾 ज़मीन नाप (बिहार/देसी मानक)</div>
+        <div class="row">
+          <div class="field"><label>मात्रा</label><input id="l_val" class="input" type="number" placeholder="5" /></div>
+          <div class="field">
+            <label>इकाई</label>
+            <select id="l_unit" class="select">
+              <option value="kattha">कट्ठा</option>
+              <option value="bigha">बीघा</option>
+              <option value="dhur">धुर</option>
+              <option value="dismil">डिसमिल</option>
+              <option value="sqft">स्क्वायर फ़ीट</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>रेट प्रति कट्ठा (वैकल्पिक ₹)</label><input id="l_price" class="input" type="number" placeholder="500000" /></div>
+        <button class="primary-btn" onclick="calcLand()">हिसाब निकालें</button>
+        <div id="l_res" class="res-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: GST & DISCOUNT -->
+  <div id="view-gst" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">🏷️ GST कैलकुलेटर</div>
+        <div class="row">
+          <div class="field"><label>रकम (₹)</label><input id="g_amt" class="input" type="number" placeholder="1000" /></div>
+          <div class="field">
+            <label>GST (%)</label>
+            <select id="g_rate" class="select">
+              <option value="5">5%</option><option value="12">12%</option>
+              <option value="18" selected>18%</option><option value="28">28%</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button class="primary-btn" onclick="calcGST(true)">+ GST जोड़ें</button>
+          <button class="primary-btn" onclick="calcGST(false)">− GST घटाएं</button>
+        </div>
+        <div id="g_res" class="res-box" style="display:none;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛍️ डिस्काउंट कैलकुलेटर</div>
+        <div class="row">
+          <div class="field"><label>कीमत (₹)</label><input id="d_amt" class="input" type="number" placeholder="1500" /></div>
+          <div class="field"><label>छूट (%)</label><input id="d_off" class="input" type="number" placeholder="20" /></div>
+        </div>
+        <button class="primary-btn" onclick="calcDisc()">छूट निकालें</button>
+        <div id="d_res" class="res-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 6: GOLD -->
+  <div id="view-gold" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">✨ सोना / ज्वेलरी कैलकुलेटर</div>
+        <div class="row">
+          <div class="field"><label>वज़न (ग्राम)</label><input id="gd_wt" class="input" type="number" placeholder="10" /></div>
+          <div class="field"><label>रेट (प्रति 10 ग्राम ₹)</label><input id="gd_rate" class="input" type="number" placeholder="75000" /></div>
+        </div>
+        <div class="field"><label>मेकिंग चार्ज (%)</label><input id="gd_mc" class="input" type="number" value="10" /></div>
+        <button class="primary-btn" onclick="calcGold()">असली कीमत (3% GST सहित)</button>
+        <div id="gd_res" class="res-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 7: SIP & PETROL -->
+  <div id="view-sip" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">📈 SIP / बचत कैलकुलेटर</div>
+        <div class="field"><label>हर महीने निवेश (₹)</label><input id="s_amt" class="input" type="number" placeholder="1000" /></div>
+        <div class="row">
+          <div class="field"><label>रिटर्न (%/साल)</label><input id="s_rate" class="input" type="number" value="12" /></div>
+          <div class="field"><label>समय (साल)</label><input id="s_yr" class="input" type="number" value="5" /></div>
+        </div>
+        <button class="primary-btn" onclick="calcSIP()">SIP रिटर्न देखें</button>
+        <div id="s_res" class="res-box" style="display:none;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">⛽ पेट्रोल और ट्रिप खर्च</div>
+        <div class="row">
+          <div class="field"><label>दूरी (km)</label><input id="p_km" class="input" type="number" placeholder="120" /></div>
+          <div class="field"><label>माइलेज (km/L)</label><input id="p_mil" class="input" type="number" value="45" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>पेट्रोल (₹/L)</label><input id="p_rate" class="input" type="number" value="106" /></div>
+          <div class="field"><label>कुल लोग</label><input id="p_ppl" class="input" type="number" value="2" /></div>
+        </div>
+        <button class="primary-btn" onclick="calcPetrol()">खर्च निकालें</button>
+        <div id="p_res" class="res-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 8: STUDENT, AGE & BMI -->
+  <div id="view-student" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title">🎓 परसेंटेज कैलकुलेटर</div>
+        <div class="row">
+          <div class="field"><label>प्राप्त अंक</label><input id="st_obt" class="input" type="number" placeholder="425" /></div>
+          <div class="field"><label>कुल अंक</label><input id="st_tot" class="input" type="number" value="500" /></div>
+        </div>
+        <button class="primary-btn" onclick="calcPerc()">परसेंटेज निकालें</button>
+        <div id="st_res" class="res-box" style="display:none;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎂 उम्र (Age) कैलकुलेटर</div>
+        <div class="field"><label>जन्मतिथि चुनें</label><input id="ag_dob" class="input" type="date" /></div>
+        <button class="primary-btn" onclick="calcAge()">उम्र निकालें</button>
+        <div id="ag_res" class="res-box" style="display:none;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💪 BMI (हेल्थ स्कोर)</div>
+        <div class="row">
+          <div class="field"><label>वज़न (kg)</label><input id="bm_w" class="input" type="number" placeholder="60" /></div>
+          <div class="field"><label>लंबाई (cm)</label><input id="bm_h" class="input" type="number" placeholder="170" /></div>
+        </div>
+        <button class="primary-btn" onclick="calcBMI()">BMI चेक करें</button>
+        <div id="bm_res" class="res-box" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 9: REFER & VIP LEVEL -->
+  <div id="view-refer" class="view">
+    <div class="tool-scroll">
+      <div class="card">
+        <div class="card-title" id="rf_title">👑 आपका VIP लेवल</div>
+        <div id="rf_sub" style="font-size:13px;color:var(--text-muted);"></div>
+        <div class="prog-wrap"><div id="rf_prog" class="prog-bar" style="width:0%;"></div></div>
+        <div class="ref-code-box" id="rf_code">VIP0000</div>
+        <button class="primary-btn" onclick="shareAppVIP()">📲 WhatsApp पर शेयर करें (+1 रेफर)</button>
+        <div class="row" style="margin-top:8px;">
+          <button class="pill-btn" onclick="copyMyCode()">📋 कोड कॉपी</button>
+          <button class="pill-btn" onclick="unlockSecretTheme()">🎨 VIP थीम लगाएं</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">✏️ अपना VIP नाम बदलें (Level 2)</div>
+        <div class="row">
+          <input id="vipNameInp" class="input" type="text" placeholder="अपना नाम लिखें..." />
+          <button class="primary-btn" style="width:auto;padding:0 16px;margin-top:0;" onclick="saveVIPName()">सेव</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎁 दोस्त का कोड डालें (+1 बोनस)</div>
+        <div class="row">
+          <input id="friendCodeInp" class="input" type="text" placeholder="जैसे: VIP1234" />
+          <button class="primary-btn" style="width:auto;padding:0 16px;margin-top:0;" onclick="claimFriendCode()">क्लेम</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏆 VIP लेवल और इनाम</div>
+        <div id="rf_rewards"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔥 टॉप VIP लीडरबोर्ड</div>
+        <div id="rf_lb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side Drawer -->
+  <div id="overlay" class="overlay" onclick="toggleDrawer()"></div>
+  <div id="drawer" class="drawer">
+    <div class="vip-card">
+      <div class="vip-card-title">🥉 VIP User • Bronze VIP</div>
+      <div class="vip-card-sub">कुल रेफर: 0</div>
+    </div>
+    <div class="menu-label">सभी स्मार्ट टूल्स</div>
+    <div class="menu-item active" onclick="switchView('calc', 'SuperCalc', this)">🧮 स्मार्ट + वॉइस कैलकुलेटर</div>
+    <div class="menu-item" onclick="switchView('byaaj', 'ब्याज कैलकुलेटर', this)">💰 ब्याज (Interest)</div>
+    <div class="menu-item" onclick="switchView('notes', 'नोट काउंटर', this)">💵 कैश नोट काउंटर</div>
+    <div class="menu-item" onclick="switchView('land', 'ज़मीन नाप', this)">🌾 ज़मीन (बीघा/कट्ठा)</div>
+    <div class="menu-item" onclick="switchView('gst', 'GST & डिस्काउंट', this)">🏷️ GST और डिस्काउंट</div>
+    <div class="menu-item" onclick="switchView('gold', 'गोल्ड कैलकुलेटर', this)">✨ सोना / ज्वेलरी</div>
+    <div class="menu-item" onclick="switchView('sip', 'SIP & पेट्रोल', this)">📈 SIP & पेट्रोल</div>
+    <div class="menu-item" onclick="switchView('student', 'स्टूडेंट & हेल्थ', this)">🎓 स्टूडेंट & Age/BMI</div>
+    <div class="menu-label">खास फीचर्स</div>
+    <div class="menu-item" onclick="toggleDrawer(); showToast('कैलकुलेटर में 1234 लिखकर = दबाएं 🔐')">🔐 सीक्रेट लॉकर</div>
+    <div class="menu-item" onclick="switchView('refer', 'रेफर & VIP', this); renderVIP();">🎁 रेफर & VIP लेवल <span class="vip-badge">NEW</span></div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="histModal" class="modal" onclick="if(event.target===this) closeModal('histModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🕒 पिछला हिसाब</h3>
+        <div>
+          <button class="icon-btn" style="display:inline-flex;width:auto;padding:0 10px;font-size:12px;" onclick="clearHistory()">साफ़</button>
+          <button class="icon-btn" style="display:inline-flex;margin-left:6px;" onclick="closeModal('histModal')">✕</button>
+        </div>
+      </div>
+      <div id="histList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Secret Vault Modal -->
+  <div id="vaultModal" class="modal" onclick="if(event.target===this) closeModal('vaultModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔐 सीक्रेट नोट्स लॉकर</h3>
+        <button class="icon-btn" onclick="closeModal('vaultModal')">✕</button>
+      </div>
+      <input id="noteInput" class="input" type="text" placeholder="सीक्रेट नोट या पासवर्ड लिखें..." style="margin-bottom:8px;" />
+      <button class="primary-btn" style="margin-bottom:12px;" onclick="saveNote()">नोट सेव करें</button>
+      <div id="noteList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
